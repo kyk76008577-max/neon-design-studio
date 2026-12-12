@@ -1,8 +1,17 @@
-// NEON DESIGN STUDIO Phase 5 - hybrid vector design API
+// NEON DESIGN STUDIO Phase 5 - hybrid vector design API (CORS fix)
 const http=require('node:http');
 const hits=new Map();
 const PORT=Number(process.env.PORT||3000), MODEL=process.env.OPENAI_MODEL||'gpt-4.1-mini';
 const ACCESS_CODE=String(process.env.NEON_ACCESS_CODE||'');
+function cors(req,res){
+  // HTML is opened locally (Origin: null) or from another trusted static host.
+  // Access remains protected by NEON_ACCESS_CODE on POST /api/design.
+  res.setHeader('Access-Control-Allow-Origin','*');
+  res.setHeader('Access-Control-Allow-Methods','GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers','Content-Type, X-Neon-Access-Code');
+  res.setHeader('Access-Control-Max-Age','86400');
+  res.setHeader('Vary','Origin');
+}
 function send(res,status,obj){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(obj));}
 function authorized(req){const a=String(req.headers['x-neon-access-code']||'');return !!ACCESS_CODE&&a.length===ACCESS_CODE.length&&a===ACCESS_CODE;}
 function readBody(req){return new Promise((resolve,reject)=>{let s='';req.on('data',c=>{s+=c;if(Buffer.byteLength(s)>50*1024){reject(Error('요청 내용이 너무 커.'));req.destroy();}});req.on('end',()=>{try{resolve(JSON.parse(s||'{}'));}catch{reject(Error('요청 형식이 올바르지 않아.'));}});req.on('error',reject);});}
@@ -13,4 +22,5 @@ async function generate(req,res){if(!authorized(req)){send(res,401,{error:'접�
 const system=`너는 국내 최고 수준의 인쇄·브랜딩 아트디렉터이자 SVG 벡터 디자이너다. 템플릿을 반복하지 말고 실제 전문 디자인 스튜디오의 결과물처럼 구성하라. 반드시 JSON 객체 하나만 반환한다. 스키마: {"background":"#RRGGBB","objects":[객체...]}. 객체 타입은 text,rect,circle,ellipse,path,line,polygon만 가능하다. 공통 필드: type,name,x,y,w,h,fill,opacity. text: text,fontSize,weight. rect: rx. path: d,stroke,strokeWidth. line: x2,y2,stroke,strokeWidth. polygon: points,stroke,strokeWidth. 모든 좌표는 캔버스 내부. 텍스트는 사용자가 준 문구를 정확히 보존한다. 글자 간격과 여백, 정렬, 대비를 전문적으로 설계한다. 단순한 큰 사각형 몇 개와 원 두 개로 끝내지 않는다. ${b.mode==='vector'?'벡터 중심으로 제작한다. 배경은 SVG 도형, 패턴, 사선, 리본, 유기적 곡선, 반복 기하학, 얇은 선, 도트 등 20~45개 편집 가능한 벡터 객체로 구성한다. 사진을 전제하지 않는다.':'벡터 장식과 타이포그래피를 풍부하게 사용한다. 사진은 사용자가 별도 업로드할 수 있으므로 SVG 벡터 장식도 충분히 포함한다.'} path의 d는 SVG path 명령어와 숫자만 사용한다. 텍스트와 도형이 겹치지 않게 한다. 인쇄용이므로 가독성과 여백을 우선한다.`;
 const user=`디자인 제작 요청\n규격 ${w}×${h}\n종류 ${b.kind}\n제목(정확히): ${b.title}\n보조문구: ${b.subtitle}\n날짜/장소: ${b.date}\n주최: ${b.org}\n분위기: ${b.mood}\n배경 모드: ${b.mode}\n완성도 높은 레이아웃과 독창적인 벡터 패턴을 설계해.`;
 try{const up=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{Authorization:`Bearer ${process.env.OPENAI_API_KEY}`,'Content-Type':'application/json'},body:JSON.stringify({model:MODEL,input:[{role:'system',content:[{type:'input_text',text:system}]},{role:'user',content:[{type:'input_text',text:user}]}],text:{format:{type:'json_object'}},max_output_tokens:8000})});const result=await up.json().catch(()=>({}));if(!up.ok){send(res,502,{error:result.error?.message||`OpenAI API 오류 (${up.status})`});return;}let output=result.output_text;if(!output&&Array.isArray(result.output))output=result.output.flatMap(x=>x.content||[]).find(x=>x.type==='output_text')?.text;if(!output)throw Error('AI 응답이 비어 있어.');send(res,200,validate(JSON.parse(output),w,h));}catch(e){send(res,502,{error:e.message||'AI 디자인 생성 중 오류가 발생했어.'});}}
-const server=http.createServer(async(req,res)=>{const u=new URL(req.url,'http://localhost');if(req.method==='GET'&&u.pathname==='/api/health'){send(res,200,{ok:true,apiKeyConfigured:!!process.env.OPENAI_API_KEY,accessCodeConfigured:!!ACCESS_CODE,model:MODEL,phase:5});return;}if(req.method==='POST'&&u.pathname==='/api/design'){await generate(req,res);return;}send(res,404,{error:'Not found'});});server.listen(PORT,'0.0.0.0',()=>console.log(`NEON Phase 5 API listening on ${PORT}`));
+const server=http.createServer(async(req,res)=>{cors(req,res);if(req.method==='OPTIONS'){res.writeHead(204);res.end();return;}const u=new URL(req.url,'http://localhost');if(req.method==='GET'&&u.pathname==='/api/health'){send(res,200,{ok:true,apiKeyConfigured:!!process.env.OPENAI_API_KEY,accessCodeConfigured:!!ACCESS_CODE,model:MODEL,phase:5});return;}if(req.method==='POST'&&u.pathname==='/api/design'){await generate(req,res);return;}send(res,404,{error:'Not found'});});
+server.listen(PORT,'0.0.0.0',()=>console.log(`NEON Phase 5 API listening on ${PORT}`));
