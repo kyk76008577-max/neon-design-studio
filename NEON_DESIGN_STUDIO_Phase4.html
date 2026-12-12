@@ -90,8 +90,9 @@ input[type=color]{width:100%;height:34px;border:0;background:none;padding:0}
       <button class="wide" id="generateBtn">규칙 기반 시안 5종 생성</button>
       <button class="wide primary" id="aiGenerateBtn" style="margin-top:7px">✦ AI 맞춤 디자인 생성</button>
       <div class="field" style="margin-top:10px"><label>AI 서버 주소</label><input id="apiBaseUrl" type="url" placeholder="https://your-neon-api.example.com"></div>
-      <button class="wide" id="saveApiUrlBtn">AI 서버 주소 저장</button>
-      <p class="note">처음 한 번 서버 주소를 저장하면 다음부터 자동으로 연결해. API 키는 이 HTML에 저장하지 않아.</p>
+      <div class="field"><label>AI 서버 접속 코드</label><input id="apiAccessCode" type="password" autocomplete="off" placeholder="Render에 등록한 접속 코드"></div>
+      <button class="wide" id="saveApiUrlBtn">AI 서버 주소 및 접속 코드 저장</button>
+      <p class="note">서버 주소와 접속 코드는 이 브라우저에 저장돼. OpenAI API 키는 서버에만 보관하고 HTML에는 저장하지 않아. 접속 코드는 다른 사람과 공유하지 마.</p>
       <p class="note">AI가 요청 내용을 해석해 레이아웃·색상·타이포그래피를 새로 구성해. 생성 결과는 편집 가능한 벡터 객체로 들어와.</p>
     </div>
   </aside>
@@ -262,7 +263,7 @@ async function generateAIDesign(){
  try{
   const apiBase=(localStorage.getItem('NEON_API_BASE_URL')||'').replace(/\/$/,'');
   if(!apiBase) throw new Error('먼저 AI 서버 주소를 입력하고 저장해줘.');
-  const response=await fetch(apiBase+'/api/design',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  const response=await fetch(apiBase+'/api/design',{method:'POST',headers:{'Content-Type':'application/json','X-Neon-Access-Code':localStorage.getItem('NEON_ACCESS_CODE')||''},body:JSON.stringify(payload)});
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||`서버 오류 (${response.status})`);
   if(!Array.isArray(data.objects)||!data.objects.length)throw new Error('AI가 편집 가능한 디자인 객체를 반환하지 않았어. 다시 시도해줘.');
@@ -273,11 +274,14 @@ async function generateAIDesign(){
  finally{btn.disabled=false;btn.textContent='✦ AI 맞춤 디자인 생성'}
 }
 $('apiBaseUrl').value=localStorage.getItem('NEON_API_BASE_URL')||'';
+$('apiAccessCode').value=localStorage.getItem('NEON_ACCESS_CODE')||'';
 $('saveApiUrlBtn').onclick=()=>{
  const value=$('apiBaseUrl').value.trim().replace(/\/$/,'');
+ const accessCode=$('apiAccessCode').value.trim();
  if(value && !/^https:\/\/\//i.test(value)){notice('주소 확인','AI 서버 주소는 https:// 로 시작해야 해.');return;}
  localStorage.setItem('NEON_API_BASE_URL',value);
- msg(value?'AI 서버 주소를 저장했어.':'AI 서버 주소를 비웠어.');
+ localStorage.setItem('NEON_ACCESS_CODE',accessCode);
+ msg(value?'AI 서버 주소와 접속 코드를 저장했어.':'AI 서버 주소와 접속 코드를 저장했어.');
 };
 $('aiGenerateBtn').onclick=generateAIDesign;
 function generateDesigns(){
