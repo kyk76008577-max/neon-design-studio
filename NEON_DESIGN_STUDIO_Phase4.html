@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEON DESIGN STUDIO — Phase 2</title>
+<style>
+:root{--bg:#11151d;--panel:#1a202b;--panel2:#202837;--line:#303b4c;--txt:#eef3fb;--muted:#9ba9bc;--accent:#70e0bd;--accent2:#77a8ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 Inter,"Noto Sans KR",Arial,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);background:#263142;color:var(--txt);border-radius:8px;padding:8px 11px}button:hover{border-color:var(--accent);background:#2b3a4e}button.primary{background:var(--accent);color:#10201c;border-color:var(--accent);font-weight:700}button:disabled{opacity:.4;cursor:not-allowed}
+.top{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--line);background:#151b25;gap:12px}
+.brand{font-weight:800;letter-spacing:.08em}.brand span{color:var(--accent)}.top small{color:var(--muted);margin-left:10px}.actions{display:flex;gap:7px;flex-wrap:wrap}
+.app{height:calc(100vh - 58px);min-height:620px;display:grid;grid-template-columns:218px minmax(300px,1fr) 250px}
+.side{background:var(--panel);padding:14px;border-right:1px solid var(--line);overflow:auto}.right{border-right:0;border-left:1px solid var(--line)}
+h3{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:5px 0 12px}
+.section{padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--line)}.tools{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.tools button{min-height:52px;text-align:left}.tools button b{display:block;font-size:13px}.tools button span{font-size:11px;color:var(--muted)}
+.field{display:grid;gap:5px;margin:10px 0}.field label{font-size:12px;color:var(--muted)}input[type=text],input[type=number],select{width:100%;padding:8px 9px;border:1px solid var(--line);background:#121923;color:var(--txt);border-radius:7px;min-width:0}
+input[type=color]{width:100%;height:34px;border:0;background:none;padding:0}
+.workspace{display:flex;flex-direction:column;min-width:0;background:#10151d}
+.toolbar{height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:1px solid var(--line);gap:10px}
+.toolbar .group{display:flex;align-items:center;gap:7px}.toolbar select{width:auto}
+.stage-wrap{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;padding:28px;background-color:#10151d;background-image:radial-gradient(#293343 1px,transparent 1px);background-size:18px 18px}
+.stage-shell{background:#fff;box-shadow:0 18px 60px #0009;max-width:100%;max-height:100%;position:relative}
+#stage{display:block;background:#fff;touch-action:none;max-width:100%;max-height:calc(100vh - 190px)}
+.status{height:30px;border-top:1px solid var(--line);padding:5px 14px;color:var(--muted);font-size:11px;display:flex;justify-content:space-between}
+.layer-list{display:flex;flex-direction:column;gap:5px}.layer{padding:8px;border:1px solid var(--line);border-radius:7px;background:#151c27;display:flex;justify-content:space-between;gap:5px;align-items:center;cursor:pointer}.layer.active{border-color:var(--accent);background:#20332f}.layer small{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.note{color:var(--muted);font-size:11px;line-height:1.5}.wide{width:100%}.row{display:flex;gap:7px}.row>*{flex:1;min-width:0}
+.variant-list{display:grid;grid-template-columns:1fr;gap:8px;margin:16px 0;max-height:55vh;overflow:auto}
+.variant-card{display:grid;grid-template-columns:110px 1fr auto;gap:10px;align-items:center;background:#151c27;border:1px solid var(--line);border-radius:9px;padding:8px}
+.variant-swatch{height:66px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:white;font-weight:800;font-size:12px;overflow:hidden;text-align:center;padding:6px}
+.variant-card strong{font-size:13px}.variant-card small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+@media(max-width:480px){.variant-card{grid-template-columns:76px 1fr}.variant-card button{grid-column:1/-1}.variant-swatch{height:58px}}
+#fileImage{display:none}.empty{color:var(--muted);font-size:12px;padding:10px 0}
+.modal{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:20px;z-index:5}.modal.show{display:flex}.dialog{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;width:min(480px,100%);box-shadow:0 20px 70px #0009}.dialog h2{margin:0 0 8px}.dialog p{color:var(--muted);font-size:13px}
+@media(max-width:900px){.app{grid-template-columns:180px minmax(280px,1fr)}.right{display:none}.top small{display:none}}
+@media(max-width:620px){.app{grid-template-columns:1fr;height:auto;min-height:calc(100vh - 58px)}.side.left{order:2;border-right:0;border-top:1px solid var(--line)}.workspace{min-height:540px;order:1}.top{padding:0 10px}.actions button{padding:7px}.stage-wrap{padding:12px}.toolbar{padding:0 8px}.toolbar .hint{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div><span class="brand">NEON <span>DESIGN</span> STUDIO</span><small>PHASE 4 · BROWSER EDITOR + SECURE AI</small></div>
+  <div class="actions">
+    <button id="newBtn">새 작업</button><button id="saveBtn">프로젝트 저장</button><button id="loadBtn">불러오기</button>
+    <button class="primary" id="pdfBtn">PDF 내보내기</button>
+  </div>
+</header>
+<main class="app">
+  <aside class="side left">
+    <div class="section">
+      <h3>디자인 종류 / 규격</h3>
+      <div class="field"><label>작업 유형</label><select id="preset">
+        <option value="3000,700">현수막 · 300 × 70 cm</option>
+        <option value="900,1800">세로 배너 · 90 × 180 cm</option>
+        <option value="594,841">A1 포스터</option><option value="420,594">A2 포스터</option>
+        <option value="210,297">A4</option><option value="148,210">A5</option>
+        <option value="210,297">책표지 작업판 · A4 기준</option><option value="1200,628">온라인 배너</option>
+        <option value="custom">사용자 지정</option>
+      </select></div>
+      <div class="row"><div class="field"><label>너비 (mm)</label><input id="docW" type="number" value="3000" min="10"></div><div class="field"><label>높이 (mm)</label><input id="docH" type="number" value="700" min="10"></div></div>
+      <button class="wide" id="applySize">규격 적용</button>
+      <div class="field"><label>배경색</label><input type="color" id="bgColor" value="#ffffff"></div>
+    </div>
+    <div class="section">
+      <h3>요소 추가</h3>
+      <div class="tools">
+        <button id="addText"><b>＋ 텍스트</b><span>제목 / 본문</span></button>
+        <button id="addRect"><b>▰ 사각형</b><span>박스 / 배경</span></button>
+        <button id="addCircle"><b>◯ 원</b><span>원형 도형</span></button>
+        <button id="addImage"><b>▧ 이미지</b><span>파일 업로드</span></button>
+      </div>
+      <input id="fileImage" type="file" accept="image/*">
+    </div>
+    <div class="section">
+      <h3>빠른 작업</h3>
+      <div class="tools">
+        <button id="undoBtn"><b>↶ 실행 취소</b><span>이전 상태</span></button>
+        <button id="redoBtn"><b>↷ 다시 실행</b><span>복원</span></button>
+        <button id="duplicateBtn"><b>▣ 복제</b><span>선택 요소</span></button>
+        <button id="deleteBtn"><b>× 삭제</b><span>선택 요소</span></button>
+      </div>
+    </div>
+    <div class="section">
+      <h3>자동 디자인 시안</h3>
+      <div class="field"><label>메인 제목</label><input id="designTitle" type="text" value="2027년 신년 행사"></div>
+      <div class="field"><label>보조 문구</label><input id="designSubtitle" type="text" value="새로운 시작, 희망찬 미래"></div>
+      <div class="field"><label>일자 / 장소</label><input id="designDate" type="text" value="2027년 1월 1일 · 김천"></div>
+      <div class="field"><label>주최 / 로고 표기</label><input id="designOrg" type="text" value="NEON DESIGN STUDIO"></div>
+      <div class="field"><label>디자인 분위기</label><select id="designMood"><option value="auto">다양한 스타일</option><option value="formal">기업·공공기관</option><option value="modern">모던·세련된</option><option value="warm">따뜻하고 친근한</option><option value="bold">강렬한 홍보형</option></select></div>
+      <button class="wide" id="generateBtn">규칙 기반 시안 5종 생성</button>
+      <button class="wide primary" id="aiGenerateBtn" style="margin-top:7px">✦ AI 맞춤 디자인 생성</button>
+      <div class="field" style="margin-top:10px"><label>AI 서버 주소</label><input id="apiBaseUrl" type="url" placeholder="https://your-neon-api.example.com"></div>
+      <button class="wide" id="saveApiUrlBtn">AI 서버 주소 저장</button>
+      <p class="note">처음 한 번 서버 주소를 저장하면 다음부터 자동으로 연결해. API 키는 이 HTML에 저장하지 않아.</p>
+      <p class="note">AI가 요청 내용을 해석해 레이아웃·색상·타이포그래피를 새로 구성해. 생성 결과는 편집 가능한 벡터 객체로 들어와.</p>
+    </div>
+  </aside>
+
+  <section class="workspace">
+    <div class="toolbar">
+      <div class="group"><strong id="docLabel">3000 × 700 mm</strong><span class="hint" style="color:var(--muted);font-size:11px">· 요소를 클릭해 선택하고 드래그해 이동</span></div>
+      <div class="group"><button id="fitBtn">화면 맞춤</button><select id="zoom"><option value="0.25">25%</option><option value="0.4">40%</option><option value="0.6">60%</option><option value="0.8">80%</option><option value="1" selected>100%</option></select></div>
+    </div>
+    <div class="stage-wrap" id="stageWrap"><div class="stage-shell"><svg id="stage" xmlns="http://www.w3.org/2000/svg" width="3000" height="700" viewBox="0 0 3000 700"><rect id="pageBg" x="0" y="0" width="3000" height="700" fill="#ffffff"/></svg></div></div>
+    <div class="status"><span id="statusText">준비 완료 · 새 요소를 추가해 디자인을 시작해.</span><span id="sizeStatus">3000 × 700 mm</span></div>
+  </section>
+
+  <aside class="side right">
+    <div class="section">
+      <h3>속성 편집</h3>
+      <div id="noSelection" class="empty">편집할 요소를 선택해.</div>
+      <div id="properties" style="display:none">
+        <div class="field"><label>이름</label><input id="objName" type="text"></div>
+        <div class="row"><div class="field"><label>X</label><input id="objX" type="number"></div><div class="field"><label>Y</label><input id="objY" type="number"></div></div>
+        <div class="row"><div class="field"><label>너비</label><input id="objW" type="number"></div><div class="field"><label>높이</label><input id="objH" type="number"></div></div>
+        <div class="field" id="textField"><label>텍스트 내용</label><input id="objText" type="text"></div>
+        <div class="field"><label>채우기 색상</label><input id="objFill" type="color" value="#222222"></div>
+        <div class="field" id="fontField"><label>글자 크기</label><input id="objFont" type="number" min="1" value="100"></div>
+        <div class="field" id="weightField"><label>글자 굵기</label><select id="objWeight"><option value="400">보통</option><option value="600">중간</option><option value="700">굵게</option><option value="900">아주 굵게</option></select></div>
+        <div class="field"><label>투명도</label><input id="objOpacity" type="number" min="0" max="1" step=".1" value="1"></div>
+        <button class="wide primary" id="applyProps">속성 적용</button>
+      </div>
+    </div>
+    <div class="section">
+      <h3>레이어</h3><div id="layers" class="layer-list"><div class="empty">아직 요소가 없어.</div></div>
+      <p class="note">레이어를 선택하면 해당 요소를 편집할 수 있어.</p>
+    </div>
+    <div class="section">
+      <h3>출력 안내</h3>
+      <p class="note">텍스트와 도형은 SVG 벡터로 유지돼. 업로드한 사진은 원본 해상도에 따라 품질이 달라져. 인쇄소 전달 전에는 폰트와 색상, 실제 출력 규격을 확인해.</p>
+      <button class="wide" id="svgBtn">SVG 벡터 저장</button>
+    </div>
+  </aside>
+</main>
+<div class="modal" id="notice"><div class="dialog"><h2 id="noticeTitle">안내</h2><p id="noticeText"></p><button class="primary" id="noticeClose">확인</button></div></div>
+<div class="modal" id="variantsModal"><div class="dialog"><h2>자동 생성된 디자인 시안</h2><p>마음에 드는 시안을 선택하면 편집 캔버스에 각각의 요소가 배치돼.</p><div id="variantList" class="variant-list"></div><button id="variantsClose">닫기</button></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/svg2pdf.js/2.2.3/svg2pdf.umd.min.js"></script>
+<script>
+(()=> {
+const $=id=>document.getElementById(id), stage=$('stage'), NS='http://www.w3.org/2000/svg';
+let W=3000,H=700,bg='#ffffff',objects=[],selected=null,nextId=1,undoStack=[],redoStack=[],drag=null;
+const clone=o=>JSON.parse(JSON.stringify(o));
+function msg(t){$('statusText').textContent=t}
+function notice(t,m){$('noticeTitle').textContent=t;$('noticeText').textContent=m;$('notice').classList.add('show')}
+$('noticeClose').onclick=()=>$('notice').classList.remove('show');
+function snapshot(){undoStack.push(JSON.stringify({W,H,bg,objects,selected}));if(undoStack.length>60)undoStack.shift();redoStack=[];updateHistory()}
+function restore(s){const d=JSON.parse(s);W=d.W;H=d.H;bg=d.bg;objects=d.objects;selected=d.selected;render()}
+function updateHistory(){$('undoBtn').disabled=!undoStack.length;$('redoBtn').disabled=!redoStack.length}
+function el(tag,attrs={}){const n=document.createElementNS(NS,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));return n}
+function render(){
+ stage.setAttribute('viewBox',`0 0 ${W} ${H}`);stage.setAttribute('width',W);stage.setAttribute('height',H);
+ $('pageBg').setAttribute('width',W);$('pageBg').setAttribute('height',H);$('pageBg').setAttribute('fill',bg);
+ [...stage.querySelectorAll('.object,.selection')].forEach(n=>n.remove());
+ objects.forEach(o=>{
+  let n;
+  if(o.type==='text'){n=el('text',{x:o.x,y:o.y+o.fontSize,fill:o.fill,'font-size':o.fontSize,'font-family':o.fontFamily||'Arial, sans-serif','font-weight':o.weight||700,opacity:o.opacity??1});n.textContent=o.text}
+  else if(o.type==='rect'){n=el('rect',{x:o.x,y:o.y,width:o.w,height:o.h,fill:o.fill,opacity:o.opacity??1,rx:o.rx||0})}
+  else if(o.type==='circle'){n=el('ellipse',{cx:o.x+o.w/2,cy:o.y+o.h/2,rx:o.w/2,ry:o.h/2,fill:o.fill,opacity:o.opacity??1})}
+  else if(o.type==='image'){n=el('image',{x:o.x,y:o.y,width:o.w,height:o.h,href:o.href,preserveAspectRatio:'xMidYMid meet',opacity:o.opacity??1})}
+  n.classList.add('object');n.dataset.id=o.id;n.style.cursor='move';stage.appendChild(n);
+ });
+ if(selected){const o=objects.find(x=>x.id===selected);if(o){const r=el('rect',{x:o.x,y:o.y,width:o.w||Math.max(50,(o.text||'').length*o.fontSize*.6),height:o.h||o.fontSize*1.3,fill:'none',stroke:'#0a9f78','stroke-width':Math.max(2,W/1200),'stroke-dasharray':'8 5',class:'selection','pointer-events':'none'});r.classList.add('selection');stage.appendChild(r)}}
+ updateLayers();updateProperties();$('docLabel').textContent=`${W} × ${H} mm`;$('sizeStatus').textContent=`${W} × ${H} mm`;$('docW').value=W;$('docH').value=H;$('bgColor').value=bg;updateHistory();
+}
+function add(type){snapshot();let o={id:nextId++,type,name:type==='text'?'텍스트':type==='rect'?'사각형':type==='circle'?'원':'이미지',x:W*.1,y:H*.15,w:W*.25,h:H*.35,fill:type==='text'?'#172333':'#70e0bd',opacity:1};if(type==='text'){o.text='새로운 제목';o.fontSize=Math.max(24,H*.12);o.weight=700;o.w= W*.6;o.h=o.fontSize*1.4}if(type==='circle'){o.w=o.h=Math.min(W,H)*.2}objects.push(o);selected=o.id;render();msg(`${o.name} 요소를 추가했어.`)}
+$('addText').onclick=()=>add('text');$('addRect').onclick=()=>add('rect');$('addCircle').onclick=()=>add('circle');$('addImage').onclick=()=>$('fileImage').click();
+$('fileImage').onchange=e=>{const f=e.target.files[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{snapshot();const im=new Image();im.onload=()=>{const scale=Math.min(W*.65/im.width,H*.65/im.height,1);const o={id:nextId++,type:'image',name:f.name,x:W*.1,y:H*.1,w:im.width*scale,h:im.height*scale,href:reader.result,fill:'#ffffff',opacity:1};objects.push(o);selected=o.id;render();msg('이미지를 배치했어.')};im.src=reader.result};reader.readAsDataURL(f);e.target.value=''};
+function updateLayers(){const box=$('layers');box.innerHTML='';if(!objects.length){box.innerHTML='<div class="empty">아직 요소가 없어.</div>';return}objects.slice().reverse().forEach(o=>{const d=document.createElement('div');d.className='layer'+(o.id===selected?' active':'');d.innerHTML=`<span>${o.type==='text'?'T':o.type==='image'?'▧':'◈'}</span><small></small>`;d.querySelector('small').textContent=o.name+(o.type==='text'?' · '+o.text:'');d.onclick=()=>{selected=o.id;render()};box.appendChild(d)})}
+function updateProperties(){const o=objects.find(x=>x.id===selected);$('noSelection').style.display=o?'none':'block';$('properties').style.display=o?'block':'none';if(!o)return;$('objName').value=o.name;$('objX').value=Math.round(o.x);$('objY').value=Math.round(o.y);$('objW').value=Math.round(o.w);$('objH').value=Math.round(o.h);$('objFill').value=o.fill||'#222222';$('objOpacity').value=o.opacity??1;$('textField').style.display=o.type==='text'?'grid':'none';$('fontField').style.display=o.type==='text'?'grid':'none';$('weightField').style.display=o.type==='text'?'grid':'none';if(o.type==='text'){$('objText').value=o.text;$('objFont').value=o.fontSize;$('objWeight').value=o.weight||700}}
+$('applyProps').onclick=()=>{const o=objects.find(x=>x.id===selected);if(!o)return;snapshot();o.name=$('objName').value;o.x=+$('objX').value;o.y=+$('objY').value;o.w=Math.max(1,+$('objW').value);o.h=Math.max(1,+$('objH').value);o.fill=$('objFill').value;o.opacity=Math.max(0,Math.min(1,+$('objOpacity').value));if(o.type==='text'){o.text=$('objText').value;o.fontSize=Math.max(1,+$('objFont').value);o.weight=$('objWeight').value}render();msg('선택 요소의 속성을 적용했어.')};
+stage.addEventListener('pointerdown',e=>{const target=e.target.closest('.object');if(!target){selected=null;render();return}const id=+target.dataset.id;selected=id;const o=objects.find(x=>x.id===id);const p=point(e);drag={id,dx:p.x-o.x,dy:p.y-o.y,moved:false};stage.setPointerCapture(e.pointerId);render()});
+stage.addEventListener('pointermove',e=>{if(!drag)return;const p=point(e),o=objects.find(x=>x.id===drag.id);if(!o)return;if(!drag.moved){snapshot();drag.moved=true}o.x=Math.round(p.x-drag.dx);o.y=Math.round(p.y-drag.dy);render()});
+stage.addEventListener('pointerup',()=>{if(drag?.moved)msg('요소 위치를 변경했어.');drag=null});
+function point(e){const p=stage.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(stage.getScreenCTM().inverse())}
+$('deleteBtn').onclick=()=>{if(!selected)return;snapshot();objects=objects.filter(o=>o.id!==selected);selected=null;render();msg('선택 요소를 삭제했어.')};
+$('duplicateBtn').onclick=()=>{const o=objects.find(x=>x.id===selected);if(!o)return;snapshot();const c=clone(o);c.id=nextId++;c.name+=' 복사';c.x+=W*.025;c.y+=H*.04;objects.push(c);selected=c.id;render()};
+$('undoBtn').onclick=()=>{if(!undoStack.length)return;redoStack.push(JSON.stringify({W,H,bg,objects,selected}));restore(undoStack.pop())};
+$('redoBtn').onclick=()=>{if(!redoStack.length)return;undoStack.push(JSON.stringify({W,H,bg,objects,selected}));restore(redoStack.pop())};
+$('applySize').onclick=()=>{const w=Math.max(10,+$('docW').value),h=Math.max(10,+$('docH').value);snapshot();W=w;H=h;render();msg('작업 규격을 변경했어.')};
+$('preset').onchange=e=>{if(e.target.value==='custom')return;const [w,h]=e.target.value.split(',').map(Number);$('docW').value=w;$('docH').value=h};
+$('bgColor').onchange=e=>{snapshot();bg=e.target.value;render()};
+$('zoom').onchange=e=>{stage.style.width=(W*+e.target.value)+'px';stage.style.height=(H*+e.target.value)+'px'};
+$('fitBtn').onclick=()=>{const wrap=$('stageWrap');const z=Math.min((wrap.clientWidth-50)/W,(wrap.clientHeight-50)/H);stage.style.width=(W*z)+'px';stage.style.height=(H*z)+'px';$('zoom').value='0.4'};
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
+function svgString(){const copy=stage.cloneNode(true);copy.querySelectorAll('.selection').forEach(n=>n.remove());copy.setAttribute('xmlns',NS);copy.setAttribute('width',W);copy.setAttribute('height',H);return new XMLSerializer().serializeToString(copy)}
+$('svgBtn').onclick=()=>download(new Blob([svgString()],{type:'image/svg+xml;charset=utf-8'}),'neon-design.svg');
+$('saveBtn').onclick=()=>{const data={app:'NEON DESIGN STUDIO',version:1,width:W,height:H,background:bg,objects,nextId};download(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),'neon-project.json');msg('프로젝트 파일을 저장했어.')};
+$('loadBtn').onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=()=>{const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.objects||!d.width||!d.height)throw Error();snapshot();W=d.width;H=d.height;bg=d.background||'#ffffff';objects=d.objects;nextId=d.nextId||Math.max(0,...objects.map(o=>o.id))+1;selected=null;render();msg('프로젝트를 불러왔어.')}catch(err){notice('불러오기 실패','NEON 프로젝트 JSON 파일인지 확인해줘.')}};r.readAsText(f)};i.click()};
+$('newBtn').onclick=()=>{if(!confirm('현재 작업을 지우고 새 작업을 시작할까?'))return;snapshot();objects=[];selected=null;W=3000;H=700;bg='#ffffff';render();msg('새 작업을 시작했어.')};
+$('pdfBtn').onclick=async()=>{try{if(!window.jspdf?.jsPDF||typeof window.svg2pdf!=='function')throw Error('PDF 변환 라이브러리를 불러오지 못했어. 인터넷 연결을 확인해줘.');msg('벡터 PDF를 만드는 중이야...');const pdf=new window.jspdf.jsPDF({orientation:W>=H?'landscape':'portrait',unit:'mm',format:[W,H],compress:true});const svg=stage.cloneNode(true);svg.querySelectorAll('.selection').forEach(n=>n.remove());svg.setAttribute('xmlns',NS);await window.svg2pdf(svg,pdf,{x:0,y:0,width:W,height:H});pdf.save('neon-design.pdf');msg('벡터 PDF 저장이 완료됐어.')}catch(err){notice('PDF 출력 안내',err.message||'PDF 생성 중 문제가 발생했어. SVG 벡터 저장을 이용해줘.')}};
+
+// Phase 2: editable automatic layout generator
+const moodPalettes = {
+ formal:[['#10243a','#f4f7fa','#d4a84f'],['#163b4d','#ffffff','#70c6b0'],['#26364d','#f7f5ef','#d5a85d']],
+ modern:[['#151827','#f5f6fa','#8e9cff'],['#f2eee8','#20232d','#e56f56'],['#182c2b','#f5f1e8','#d6b66e']],
+ warm:[['#6d3f35','#fff5e9','#f2bd79'],['#e9d8c7','#4a3b36','#b76e52'],['#55483e','#fff8ef','#d9a66b']],
+ bold:[['#171717','#ffffff','#ff5a36'],['#142c58','#ffffff','#ffd447'],['#7a1731','#fff7ed','#ffb347']]
+};
+let generatedVariants=[];
+function makeText(id,name,text,x,y,size,color,weight=700,w=W*.8){
+ return {id,type:'text',name,text,x,y,w,h:size*1.45,fontSize:size,fill:color,weight,opacity:1,fontFamily:"Arial, 'Noto Sans KR', sans-serif"};
+}
+function makeRect(id,name,x,y,w,h,color,opacity=1,rx=0){
+ return {id,type:'rect',name,x,y,w,h,fill:color,opacity,rx};
+}
+function buildVariant(index, mood, title, subtitle, date, org){
+ const moodKey=mood==='auto'?['formal','modern','warm','bold','formal'][index]:mood;
+ const palette=moodPalettes[moodKey][index % moodPalettes[moodKey].length];
+ const [base,ink,accent]=palette, s=Math.min(W/1200,H/500);
+ const pad=Math.max(W*.055,24), titleSize=Math.min(H*.20,W/(Math.max(title.length,8)*.62));
+ const subSize=Math.max(16,Math.min(H*.075,W/(Math.max(subtitle.length,10)*.65)));
+ let a=[],id=1;
+ const add=o=>a.push(o);
+ if(index===0){
+   add(makeRect(id++,'상단 컬러 영역',0,0,W,H,base));
+   add(makeRect(id++,'강조선',pad,H*.19,Math.max(8,W*.008),H*.62,accent));
+   add(makeText(id++,'메인 제목',title,pad+W*.04,H*.29,titleSize,ink,900,W*.82));
+   add(makeText(id++,'보조 문구',subtitle,pad+W*.04,H*.57,subSize,accent,600,W*.8));
+   add(makeText(id++,'일자 및 장소',date,pad+W*.04,H*.80,Math.max(14,H*.055),ink,500,W*.8));
+   add(makeText(id++,'주최',org,W-pad-W*.35,H*.90,Math.max(12,H*.04),ink,700,W*.35));
+ }else if(index===1){
+   add(makeRect(id++,'상단 포인트 띠',0,0,W,H*.13,accent));
+   add(makeRect(id++,'하단 포인트 띠',0,H*.88,W,H*.12,base));
+   add(makeText(id++,'상단 라벨',org,pad,H*.28,Math.max(14,H*.045),base,700,W*.8));
+   add(makeText(id++,'메인 제목',title,pad,H*.49,titleSize*.9,ink,900,W*.88));
+   add(makeRect(id++,'제목 밑줄',pad,H*.59,W*.22,Math.max(5,H*.018),accent));
+   add(makeText(id++,'보조 문구',subtitle,pad,H*.73,subSize,base,600,W*.85));
+   add(makeText(id++,'일자 및 장소',date,pad,H*.84,Math.max(13,H*.04),base,500,W*.85));
+ }else if(index===2){
+   add(makeRect(id++,'배경 패널',0,0,W,H,base));
+   add(makeRect(id++,'좌측 강조 패널',0,0,W*.29,H,accent));
+   add(makeRect(id++,'중앙 정보 카드',W*.34,H*.13,W*.61,H*.74,ink,1,Math.max(8,H*.025)));
+   add(makeText(id++,'브랜드',org,W*.38,H*.28,Math.max(13,H*.045),accent,700,W*.52));
+   add(makeText(id++,'메인 제목',title,W*.38,H*.49,Math.min(titleSize*.82,W*.52/(Math.max(title.length,8)*.58)),base,900,W*.53));
+   add(makeText(id++,'보조 문구',subtitle,W*.38,H*.66,subSize*.85,base,600,W*.52));
+   add(makeText(id++,'일자 및 장소',date,W*.38,H*.79,Math.max(12,H*.04),accent,600,W*.52));
+ }else if(index===3){
+   add(makeRect(id++,'전체 배경',0,0,W,H,ink));
+   add(makeRect(id++,'대각선 느낌의 포인트 블록',W*.72,0,W*.28,H,accent));
+   add(makeRect(id++,'상단 작은 블록',0,0,W*.12,H*.14,accent));
+   add(makeText(id++,'브랜드',org,pad,H*.25,Math.max(13,H*.04),base,700,W*.7));
+   add(makeText(id++,'메인 제목',title,pad,H*.52,titleSize,base,900,W*.75));
+   add(makeText(id++,'보조 문구',subtitle,pad,H*.68,subSize,accent,700,W*.72));
+   add(makeText(id++,'일자 및 장소',date,pad,H*.84,Math.max(13,H*.045),base,600,W*.72));
+ }else{
+   add(makeRect(id++,'배경',0,0,W,H,base));
+   add(makeRect(id++,'중앙 프레임',pad,H*.12,W-2*pad,H*.76,'none',1,Math.max(8,H*.025)));
+   add(makeRect(id++,'상단 장식',W*.43,H*.18,W*.14,Math.max(5,H*.015),accent));
+   add(makeText(id++,'브랜드',org,pad,H*.34,Math.max(13,H*.04),accent,700,W*.8));
+   add(makeText(id++,'메인 제목',title,pad,H*.55,titleSize*.9,ink,900,W*.86));
+   add(makeText(id++,'보조 문구',subtitle,pad,H*.68,subSize,accent,600,W*.86));
+   add(makeText(id++,'일자 및 장소',date,pad,H*.81,Math.max(13,H*.04),ink,500,W*.86));
+ }
+ return {name:['클래식 기업형','모던 타이포형','분할 레이아웃형','강렬한 프로모션형','미니멀 프레임형'][index],palette,objects:a};
+}
+async function generateAIDesign(){
+ const btn=$('aiGenerateBtn');
+ const payload={width:W,height:H,background:bg,title:$('designTitle').value.trim(),subtitle:$('designSubtitle').value.trim(),date:$('designDate').value.trim(),organization:$('designOrg').value.trim(),mood:$('designMood').value,kind:$('preset').selectedOptions[0]?.text||'사용자 지정 디자인'};
+ if(!payload.title){notice('제목을 입력해줘','AI 디자인에 사용할 메인 제목을 입력해줘.');return}
+ btn.disabled=true;btn.textContent='AI가 디자인을 구성하는 중…';msg('AI 디자인을 생성하고 있어. 잠시만 기다려줘.');
+ try{
+  const apiBase=(localStorage.getItem('NEON_API_BASE_URL')||'').replace(/\/$/,'');
+  if(!apiBase) throw new Error('먼저 AI 서버 주소를 입력하고 저장해줘.');
+  const response=await fetch(apiBase+'/api/design',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||`서버 오류 (${response.status})`);
+  if(!Array.isArray(data.objects)||!data.objects.length)throw new Error('AI가 편집 가능한 디자인 객체를 반환하지 않았어. 다시 시도해줘.');
+  snapshot();
+  objects=data.objects.map((o,i)=>({id:nextId++,type:o.type,name:String(o.name||`${o.type} ${i+1}`).slice(0,80),x:o.x,y:o.y,w:o.w,h:o.h,fill:o.fill||'#222222',opacity:o.opacity??1,...(o.type==='text'?{text:String(o.text||''),fontSize:o.fontSize||Math.max(18,H*.08),weight:o.weight||700,fontFamily:"Arial, 'Noto Sans KR', sans-serif"}:{}),...(o.type==='rect'?{rx:o.rx||0}:{})}));
+  bg=data.background||'#ffffff';$('bgColor').value=bg;selected=null;generatedVariants=[];render();$('variantsModal').classList.remove('show');msg(`AI 디자인 적용 완료 · ${objects.length}개 편집 가능한 객체`);
+ }catch(err){notice('AI 디자인 생성 실패',err.message+'\n\n서버 실행 여부와 OPENAI_API_KEY 설정을 확인해줘.');msg('AI 디자인 생성에 실패했어.')}
+ finally{btn.disabled=false;btn.textContent='✦ AI 맞춤 디자인 생성'}
+}
+$('apiBaseUrl').value=localStorage.getItem('NEON_API_BASE_URL')||'';
+$('saveApiUrlBtn').onclick=()=>{
+ const value=$('apiBaseUrl').value.trim().replace(/\/$/,'');
+ if(value && !/^https:\/\/\//i.test(value)){notice('주소 확인','AI 서버 주소는 https:// 로 시작해야 해.');return;}
+ localStorage.setItem('NEON_API_BASE_URL',value);
+ msg(value?'AI 서버 주소를 저장했어.':'AI 서버 주소를 비웠어.');
+};
+$('aiGenerateBtn').onclick=generateAIDesign;
+function generateDesigns(){
+ const title=$('designTitle').value.trim()||'행사 제목';
+ const subtitle=$('designSubtitle').value.trim();
+ const date=$('designDate').value.trim();
+ const org=$('designOrg').value.trim();
+ const mood=$('designMood').value;
+ generatedVariants=Array.from({length:5},(_,i)=>buildVariant(i,mood,title,subtitle,date,org));
+ const list=$('variantList');list.innerHTML='';
+ generatedVariants.forEach((v,i)=>{
+  const card=document.createElement('div');card.className='variant-card';
+  const sw=document.createElement('div');sw.className='variant-swatch';sw.style.background=v.palette[0];sw.style.color=v.palette[1];sw.textContent=title.slice(0,18);
+  const info=document.createElement('div');const strong=document.createElement('strong');strong.textContent=`시안 ${i+1} · ${v.name}`;const small=document.createElement('small');small.textContent='텍스트·도형 개별 편집 가능';info.append(strong,small);
+  const btn=document.createElement('button');btn.className='primary';btn.textContent='이 시안 적용';btn.onclick=()=>{snapshot();objects=clone(v.objects);let next=Math.max(0,...objects.map(o=>o.id))+1;nextId=next;selected=null;bg=v.palette[0];render();$('variantsModal').classList.remove('show');msg(`${v.name}을 캔버스에 적용했어.`)};
+  card.append(sw,info,btn);list.appendChild(card);
+ });
+ $('variantsModal').classList.add('show');
+}
+$('generateBtn').onclick=generateDesigns;
+$('variantsClose').onclick=()=>$('variantsModal').classList.remove('show');
+
+render();$('fitBtn').click();
+})();
+</script>
+</body>
+</html>
